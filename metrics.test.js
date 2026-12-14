@@ -57,7 +57,7 @@ test('ten distinct channel links preserve landing parameters',()=>{
  assert.equal(new Set(links).size,10)
 })
 test('AI brief includes channel format, language and product',()=>{
- assert.match(brief('douyin','TestKit','创作者','试用',false),/15 秒.*简体中文.*TestKit/s)
+ assert.match(brief('douyin','TestKit','创作者','试用',false),/简体中文.*15 秒.*TestKit/s)
  assert.match(brief('reddit','TestKit','makers','Try',true),/Reddit.*English only/s)
 })
 

@@ -21,9 +21,15 @@ function destination(source,url,copy){
 }
 function brief(source,product,audience,cta,english){
  const [name,,,style]=channels[source]
- return ['Write one marketing draft for '+name+'.',style,
-  english?'Output English only.':'只输出简体中文。',
-  'Product facts: '+product,'Audience: '+audience,'Call to action: '+cta,
-  'Use only given facts. No invented numbers, testimonials, links or explanations.'].join('\n')
+ if(!english)return [
+  '你是文案编辑。为'+name+'写一条简体中文推广文案。',style,
+  '只允许使用以下产品事实，禁止添加功能、效果承诺、经历、数字、联系方式或网址。',
+  '产品：'+product,'读者：'+audience,'结尾原样使用：'+cta,
+  '只输出简体中文成稿，最多100字。不要复述要求，不要解释，不要标题标记。'
+ ].join('\n')
+ return ['Write one short marketing draft for '+name+'.',style,
+  'Only use the following facts. Never add features, outcomes, user stories or statistics.',
+  'Product: '+product,'Audience: '+audience,'End with: '+cta,
+  'Output English only. Maximum 65 words. No commentary, formatting or URLs.'].join('\n')
 }
 if(typeof module!=='undefined')module.exports={channels,destination,brief}
