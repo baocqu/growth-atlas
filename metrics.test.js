@@ -22,3 +22,25 @@ test('preserve query and fragment',()=>{
  assert.deepEqual(u.searchParams.getAll('utm_source'),['中文'])
  assert.equal(u.searchParams.get('utm_campaign'),'a & b')
 })
+const {readCSV,dailyTotals,appendDaily}=require('./metrics')
+const csv=require('node:fs').readFileSync(__dirname+'/template.csv','utf8')
+test('CSV template, BOM, CRLF and quoted names',()=>{
+ const rows=readCSV('\uFEFF'+csv.replace(/\r?\n/g,'\r\n').replace('Spring','"春季, ""测试"""'))
+ assert.equal(rows[0].name,'春季, "测试"')
+ assert.equal(rows.length,3)
+})
+test('reject malformed CSV, invalid dates, missing spend and invalid funnels',()=>{
+ for(const s of ['','"Spring',csv.replace('03-01','02-30'),csv.replace(',600,',',,'),csv.replace(',100,',',3,'),csv.replace('date','day')])assert.throws(()=>readCSV(s))
+ assert.ok(!valid({...row,date:'2025-02-29'}))
+})
+test('duplicate imports fail atomically',()=>{
+ const rows=readCSV(csv)
+ assert.throws(()=>appendDaily(rows,rows),/2/)
+ assert.throws(()=>appendDaily([],rows.concat(rows)),/5/)
+ assert.equal(rows.length,3)
+})
+test('days sorted and grouped, legacy aggregates excluded',()=>{
+ const [a,b]=readCSV(csv)
+ const days=dailyTotals([b,row,a,a])
+ assert.deepEqual(days.map(d=>d.revenue),[3600,2000])
+})
