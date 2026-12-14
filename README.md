@@ -53,3 +53,7 @@ Choose a channel, landing page, campaign ID, product facts, audience and CTA. Bu
 **可选 AI** · 在线版使用 WebGPU 运行 Qwen2.5 0.5B。首次使用会从 Hugging Face 和 GitHub 下载数百 MB 模型资源，受设备和网络限制。文案在浏览器生成，请人工核对。离线文件版可使用模板和提示词复制。AI 根据表单内容重新生成，会覆盖当前草稿。
 
 Vendored files come from qrcode-generator 2.0.4 (MIT) and @mlc-ai/web-llm 0.2.80 (Apache-2.0). Licenses are in vendor/. Model weights are downloaded separately.
+
+## Operator service · 运营控制台
+
+[Setup and job examples / 授权与任务配置](ops/README.md). Run npm run ops on a private machine. Includes Tencent Ads and Google Ads account reports and campaign status scheduling, LinkedIn member posts and WeChat draft submission. Requires separate platform credentials and permissions. Integrations have mock tests only. The public demo has no account access.

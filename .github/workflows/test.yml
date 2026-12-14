@@ -13,3 +13,4 @@ jobs:
       - run: node --check app.js
       - run: node --test metrics.test.js
       - run: node --check studio.js
+      - run: node --test ops/ops.test.cjs

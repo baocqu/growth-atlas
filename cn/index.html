@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><base href="../"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>增长地图 · 国内版</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f4f5ef;color:#183731;font:15px/1.6 system-ui,sans-serif}main,header{max-width:1160px;margin:auto;padding:20px 4%}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #d8ded7}strong{font-size:21px;margin-right:auto;letter-spacing:-.6px}i{display:inline-block;background:#c7f681;padding:1px 10px;border-radius:12px;margin-right:9px}button,select,input,.btn{font:inherit;color:inherit;padding:9px 14px;border:1px solid #d6dfd6;border-radius:10px;background:white;min-width:0;max-width:100%}button,.btn{cursor:pointer}button:hover,.btn:hover{border-color:#609280}.primary{background:#164b40;color:white}h1{font-size:clamp(26px,4vw,40px);margin:12px auto 12px 0;letter-spacing:-1px}h2{font-size:18px;margin:0 0 16px}small,label{color:#577069}section,article{border:1px solid #dfe5df;border-radius:18px;background:white;padding:22px;min-width:0}.grid{display:grid;gap:16px;margin:18px 0;grid-template-columns:repeat(4,1fr)}article:first-child{background:#13493e;color:#d5ffa0}b{display:block;font-size:clamp(20px,2.5vw,31px);overflow-wrap:anywhere}.split{grid-template-columns:1.15fr 1fr}.track{height:12px;border-radius:8px;background:#eff2ec;margin:7px 0 15px;overflow:hidden}.fill{height:100%;background:#26987a;border-radius:8px}.track:last-child .fill{background:#9ecf51}.between{justify-content:space-between}form{display:grid;gap:12px;grid-template-columns:1fr 1fr}label input,label select{display:block;width:100%}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}td,th{padding:12px;border-bottom:1px solid #eee}td:first-child,th:first-child{text-align:left}dialog{width:490px;border:none;border-radius:18px;color:inherit}dialog::backdrop{background:#14332d77}#mode{background:#e7eddc;padding:5px 12px;border-radius:20px}output{overflow-wrap:anywhere;font-size:14px}nav{margin-top:8px}#report{overflow:auto}p{margin:8px 0;color:#56716b}@media(max-width:760px){.grid{grid-template-columns:1fr 1fr;gap:10px}.split{grid-template-columns:1fr}article{padding:14px}header{gap:6px}button,select,.btn{padding:8px}}
+.day{display:grid;grid-template-columns:92px 1fr auto;align-items:center;gap:10px;font-variant-numeric:tabular-nums;margin:10px 0}.day .track{margin:0}.btn{text-decoration:none}dialog{max-height:90vh}
+textarea{width:100%;display:block;resize:vertical;border:1px solid #d6dfd6;padding:10px;border-radius:10px;font:inherit;color:inherit;margin-bottom:10px}#studio{margin-bottom:18px}#qr img{max-width:160px;height:auto;image-rendering:pixelated}#studio output{display:block;margin:10px 0}#channel{width:100%}#studio .grid>div{min-width:0}</style>
+<header><strong><i>↗</i>增长地图 · 国内版</strong><span id="mode"></span><button id="switcher"></button><button id="lang"></button></header>
+<main><small>国内渠道优先 · 请勿在推广素材中填写账号密钥。模型下载受网络限制时可复制提示词到 DeepSeek。</small>
+<div class="row"><h1 data-t="增长概览|Growth overview"></h1><button id="exporter" data-t="导出备份|Export"></button><label class="btn" data-t="导入备份|Import" for="upload"></label><input hidden type="file" id="upload" accept=".json"><button class="primary" id="add" data-t="＋ 新增活动|＋ Campaign"></button></div>
+<nav><select id="market" aria-label="Market"></select><select id="platform" aria-label="Platform"></select><small data-t="全部记录|All records"></small><a class="btn" href="template.csv" download data-t="CSV 模板|CSV template"></a>
+<label class="btn" for="csv" data-t="追加 CSV|Append CSV"></label><input hidden id="csv" type="file" accept=".csv"></nav>
+<div class="grid" id="cards"></div>
+<div class="grid split"><section><h2 data-t="转化漏斗|Conversion funnel"></h2><div id="bars"></div></section>
+<section><h2 data-t="推广链接生成器|Campaign URL builder"></h2>
+<form id="builder"><label class="wide">URL<input required type="url" name="url" placeholder="https://example.com/app"></label><label>utm_source<input required name="source" list="sources" placeholder="wechat"></label><label>utm_medium<input required name="medium" value="social"></label><label>utm_campaign<input required name="campaign" placeholder="launch"></label><button class="primary" data-t="生成链接|Generate"></button><output class="wide" id="link"></output></form></section></div>
+<section style="margin-bottom:18px"><div class="row between"><h2 data-t="每日表现|Daily performance"></h2><select id="metric" aria-label="Metric"><option value="revenue" data-t="收入|Revenue"></option><option value="cost" data-t="花费|Spend"></option><option value="paid" data-t="新增付费用户|New customers"></option></select></div>
+<div id="trend" style="max-height:250px;overflow:auto"></div><small data-t="仅展示有日期的记录。空缺日期不计为零。|Only dated records are shown. Missing days are omitted."></small></section>
+<section id="studio">
+<div class="row between"><h2 data-t="渠道推广与 AI 文案|Channels & AI copy"></h2><small data-t="AI 可能编造产品功能或效果，发布前请逐项核实。|AI can invent features or results. Verify claims before posting."></small></div>
+<div class="grid split">
+<div>
+<label data-t="推广渠道|Channel" for="channel"></label>
+<select id="channel"></select>
+<p id="format"></p>
+<form id="prepare">
+<label class="wide"><span data-t="落地页|Landing page"></span><input name="url" type="url" required placeholder="https://example.com/"></label>
+<label><span data-t="活动标识|Campaign ID"></span><input name="campaign" required maxlength="80" placeholder="spring_launch"></label>
+<label><span data-t="文案语言|Copy language"></span><select name="language"><option value="zh">中文</option><option value="en">English</option></select></label>
+<label class="wide"><span data-t="产品和真实卖点|Product and verified benefits"></span><textarea required name="product" maxlength="400" placeholder="Growth Atlas · 免费开源的渠道分析工具"></textarea></label>
+<label><span data-t="目标受众|Audience"></span><input name="audience" required maxlength="100"></label>
+<label><span data-t="行动号召|Call to action"></span><input name="cta" required maxlength="80"></label>
+<button class="primary wide" data-t="生成推广包|Build campaign kit"></button>
+</form>
+</div>
+<div>
+<label for="draft" data-t="可编辑文案|Editable draft"></label>
+<textarea rows="5" id="draft" maxlength="2000"></textarea>
+<div class="row"><button id="generate" data-t="本地 AI 改写|Rewrite with local AI"></button><button id="promptCopy" data-t="复制 AI 提示词|Copy AI prompt"></button></div>
+<small data-t="可选用 Qwen2.5 0.5B，首次需联网下载数百 MB 模型并支持 WebGPU。也可复制提示词到 ChatGPT 或 DeepSeek。|Optional Qwen2.5 0.5B requires WebGPU and a first download of several hundred MB. Alternatively paste the prompt into ChatGPT or DeepSeek."></small>
+<p role="status" id="feedback"></p>
+<div id="kit" hidden>
+<output id="tagged"></output>
+<div class="row"><a id="qr" download="campaign.gif"></a><button id="copyKit" data-t="复制文案与链接|Copy post and link"></button><a id="share" class="primary btn" target="_blank" rel="noopener noreferrer"></a></div>
+<small data-t="点击二维码下载。平台可能限制外链，发布需手动确认。|Click QR to download. Links may be restricted. Publish manually."></small>
+</div>
+</div></div></section>
+<section id="report"><h2 data-t="渠道表现|Channel performance"></h2><table><thead></thead><tbody></tbody></table><p id="note"></p></section>
+<p data-t="仅保存在当前浏览器。请定期导出备份。|Stored in this browser only. Export regular backups."></p></main>
+<dialog><h2 data-t="录入活动数据|Campaign details"></h2><form id="editor"></form></dialog>
+<datalist id="sources"><option>wechat</option><option>xiaohongshu</option><option>douyin</option><option>baidu</option><option>google</option><option>reddit</option><option>tiktok</option><option>linkedin</option></datalist>
+<script src="metrics.js"></script><script src="app.js"></script><script src="vendor/qrcode.js"></script><script src="channels.js"></script><script src="studio.js"></script></html>

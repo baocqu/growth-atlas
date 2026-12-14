@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Growth Atlas · 运营控制台</title>
+<style>body{max-width:1050px;margin:5% auto;padding:16px;background:#f4f5ef;color:#183731;font:16px/1.6 system-ui}a,button{display:inline-block;background:#164b40;color:white;border:0;border-radius:10px;padding:10px;margin:4px;text-decoration:none}section{background:white;padding:20px;border-radius:16px;overflow:auto}td,th{padding:8px;white-space:nowrap;border-bottom:1px solid #eee}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>Growth Atlas · 运营控制台</h1>
+<a href="/connect/tencent">腾讯广告授权</a><a href="/connect/google">Google Ads 授权</a><a href="/connect/linkedin">LinkedIn 授权</a><button onclick="location.reload()">刷新</button>
+<p id="status"></p><section><h2>账户日报</h2><table><thead><tr><th>平台</th><th>账号</th><th>日期</th><th>币种</th><th>曝光</th><th>点击</th><th>花费</th><th>同步时间</th></tr></thead><tbody></tbody></table>
+<h2>任务与审批摘要</h2><pre></pre></section>
+<script>
+fetch('/reports').then(r=>r.json()).then(data=>{
+ document.querySelector('#status').textContent='已有授权记录（可能过期） '+(data.connected.join(', ')||'暂无')+' · 公众号使用服务端凭据'
+ for(const row of data.reports){
+  const tr=document.querySelector('tbody').insertRow()
+  for(const value of Object.values(row))tr.insertCell().textContent=value
+ }
+ document.querySelector('pre').textContent=JSON.stringify(data.jobs,null,2)
+}).catch(()=>document.querySelector('#status').textContent='读取失败，请检查配置')
+</script></html>

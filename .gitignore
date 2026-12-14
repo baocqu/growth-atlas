@@ -1,1 +1,7 @@
 node_modules/
+.env
+.env.*
+dist-cn/
+jobs.json
+tokens.json
+reports.json

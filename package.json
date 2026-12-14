@@ -2,5 +2,10 @@
   "dependencies": {
     "@mlc-ai/web-llm": "^0.2.80",
     "qrcode-generator": "^2.0.4"
+  },
+  "scripts": {
+    "build:domestic": "node ops/domestic.cjs",
+    "ops": "node ops/server.cjs",
+    "test": "node --test metrics.test.js ops/ops.test.cjs"
   }
 }
