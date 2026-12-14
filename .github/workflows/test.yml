@@ -12,3 +12,4 @@ jobs:
           node-version: 22
       - run: node --check app.js
       - run: node --test metrics.test.js
+      - run: node --check studio.js

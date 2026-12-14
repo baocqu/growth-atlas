@@ -41,3 +41,15 @@ Use either daily increments or undated cumulative figures for a given period. Co
 有日期的记录只填当天新增量。无日期的旧记录仍计入总览，不计入每日表现。请避免重复录入同一时期的累计值和每日增量。JSON 恢复仍会覆盖所有个人记录。
 
 MIT © 2026 baocqu
+
+## [Online dashboard · 在线使用](https://baocqu.github.io/growth-atlas/)
+
+Choose a channel, landing page, campaign ID, product facts, audience and CTA. Build a kit to get a deterministic template, a tagged link and a downloadable QR. Weibo, Reddit, LinkedIn and X open share forms with supported fields prefilled. WeChat, Xiaohongshu, Douyin, Baidu, Google Ads and TikTok open platform portals for manual use. No automatic posting, ad purchases, account sync or conversion collection. Opening a share form sends its prefilled fields to that platform.
+
+在渠道推广区选择渠道，填写落地页、活动标识、卖点、受众和行动号召。生成推广包后可编辑文案、下载二维码或打开平台。微博、Reddit、LinkedIn 和 X 使用分享链接，其他渠道请手动粘贴。打开分享页会把预填内容传给相应平台。请勿填写敏感信息。线上与本地数据分开，可用 JSON 备份迁移。
+
+**Optional AI** · Click local AI on HTTPS with WebGPU to generate from the brief using Qwen2.5 0.5B via WebLLM. First use downloads model assets from Hugging Face and GitHub, which may be unavailable on some networks. Inference runs in your browser. Check generated claims. On unsupported devices, copy the prompt into your preferred AI service manually.
+
+**可选 AI** · 在线版使用 WebGPU 运行 Qwen2.5 0.5B。首次使用会从 Hugging Face 和 GitHub 下载数百 MB 模型资源，受设备和网络限制。文案在浏览器生成，请人工核对。离线文件版可使用模板和提示词复制。AI 根据表单内容重新生成，会覆盖当前草稿。
+
+Vendored files come from qrcode-generator 2.0.4 (MIT) and @mlc-ai/web-llm 0.2.80 (Apache-2.0). Licenses are in vendor/. Model weights are downloaded separately.

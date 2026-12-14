@@ -44,3 +44,20 @@ test('days sorted and grouped, legacy aggregates excluded',()=>{
  const days=dailyTotals([b,row,a,a])
  assert.deepEqual(days.map(d=>d.revenue),[3600,2000])
 })
+
+const {channels,destination,brief}=require('./channels')
+test('ten distinct channel links preserve landing parameters',()=>{
+ const links=Object.entries(channels).map(([source,[,medium]])=>{
+  const url=campaignURL({url:'https://example.org/?id=2',source,medium,campaign:'首发'})
+  const target=new URL(destination(source,url,'A & B'))
+  assert.equal(target.protocol,'https:')
+  if(['linkedin','reddit','x','weibo'].includes(source))assert.equal(target.searchParams.get('url'),url)
+  return url
+ })
+ assert.equal(new Set(links).size,10)
+})
+test('AI brief includes channel format, language and product',()=>{
+ assert.match(brief('douyin','TestKit','创作者','试用',false),/15 秒.*简体中文.*TestKit/s)
+ assert.match(brief('reddit','TestKit','makers','Try',true),/Reddit.*English only/s)
+})
+
