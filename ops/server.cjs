@@ -17,6 +17,7 @@ function validate(job,env,now=Date.now()){
  if(!account||typeof account!=='string'||env[target]!==account)throw Error('Account mismatch')
  if(!Number.isFinite(Date.parse(at))||!/(Z|[+-]\d\d:\d\d)$/.test(at))throw Error('Invalid time')
  if(['google','tencent'].includes(p)){
+  if(action==='enable'&&(!/^[A-Z]{3}$/.test(job.currency)||typeof job.dailyBudget!=='string'||!/^\d{1,10}(\.\d{1,2})?$/.test(job.dailyBudget)||Number(job.dailyBudget)<=0))throw Error('Missing approved daily budget')
   if(!['enable','pause'].includes(action)||typeof job.campaign!=='string'||!/^\d+$/.test(job.campaign))throw Error('Invalid campaign')
  }else if(action!=='post'||!(p==='wechat'?job.mediaId?.trim():p==='linkedin'&&job.text?.trim()))throw Error('Invalid post')
  if(action!=='pause'&&now-Date.parse(at)>300000)throw Error('Expired')
@@ -60,6 +61,7 @@ function start(env){
     states.delete(state)
     tokens[p]=await client.exchange(p,u.searchParams.get(p==='tencent'?'authorization_code':'code'))
     write('tokens',tokens)
+    last=0
     return res.end('Authorized. Return to Growth Atlas.')
    }
    if(req.headers.host!=='127.0.0.1:8787'||req.headers['x-forwarded-for'])return fail()

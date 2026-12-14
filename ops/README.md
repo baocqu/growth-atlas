@@ -29,14 +29,14 @@ Google 和腾讯广告可用 GOOGLE_API_VERSION、TENCENT_API_VERSION 指定应�
 
 ~~~json
 [
-  {"provider":"google","account":"123","campaign":"456","action":"enable","at":"2030-01-01T09:00:00+08:00"},
+  {"provider":"google","account":"123","campaign":"456","action":"enable","dailyBudget":"12.50","currency":"USD","at":"2030-01-01T09:00:00+08:00"},
   {"provider":"tencent","account":"123","campaign":"456","action":"pause","at":"2030-01-01T18:00:00+08:00"},
   {"provider":"linkedin","account":"member","action":"post","text":"Reviewed text","at":"2030-01-01T09:00:00+08:00"},
   {"provider":"wechat","account":"wxExample","action":"post","mediaId":"reviewed-draft-id","at":"2030-01-01T09:00:00+08:00"}
 ]
 ~~~
 
-两家广告平台都支持 enable 和 pause，只切换已有计划。启用可能立即产生费用。发帖或启用逾期超过 5 分钟跳过，暂停允许补执行。每个任务先落盘占用，结果不明时请在平台核查，避免重复发布。公众号仅提交发布请求，最终结果需在后台核对，审批后请勿再修改草稿。LinkedIn 使用公开个人动态。
+两家广告平台都支持 enable 和 pause，只切换已有计划。启用可能立即产生费用。enable 必须提供字符串 dailyBudget 和 currency，执行前查询平台核对已暂停的计划和日预算，Google 共享预算或非日预算会被拒绝。日预算是平台设置值，不保证实际当日花费上限。旧版启用任务需重新审核。发帖或启用逾期超过 5 分钟跳过，暂停允许补执行。每个任务先落盘占用，结果不明时请在平台核查，避免重复发布。公众号仅提交发布请求，最终结果需在后台核对，审批后请勿再修改草稿。LinkedIn 使用公开个人动态。
 
 ## 同步范围
 

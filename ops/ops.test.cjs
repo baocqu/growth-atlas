@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const {api}=require('./providers.cjs')
 const {hash,runJob,validate}=require('./server.cjs')
 const env={GOOGLE_ACCOUNT_ID:'123',GOOGLE_DEVELOPER_TOKEN:'demo',TENCENT_ACCOUNT_ID:'456',LINKEDIN_MEMBER_ID:'member',WECHAT_APP_ID:'wx',WECHAT_SECRET:'demo',CALLBACK_ORIGIN:'https://example.org'}
-const job={provider:'google',account:'123',action:'enable',campaign:'22',at:'2026-03-01T10:00:00Z'}
+const job={provider:'google',account:'123',action:'enable',dailyBudget:'12.50',currency:'USD',campaign:'22',at:'2026-03-01T10:00:00Z'}
 const now=Date.parse(job.at)
 const mock=data=>({ok:true,json:async()=>data})
 test('approval is tied to exact job, account and time',async()=>{
@@ -37,6 +37,7 @@ test('report currencies and cost conversion',async()=>{
 test('status changes leave existing budgets unchanged',async()=>{
  const client=api(env,async(url,opt)=>{
   if(url.includes('google')){
+   if(url.endsWith(':search'))return mock({results:[{campaign:{id:'22',status:'PAUSED'},customer:{currencyCode:'USD'},campaignBudget:{explicitlyShared:false,period:'DAILY',amountMicros:'12500000'}}]})
    const op=JSON.parse(opt.body).operations[0]
    assert.equal(op.updateMask,'status')
    assert.equal(op.update.status,'ENABLED')
@@ -53,4 +54,26 @@ test('publishing calls are scoped to the configured publisher',async()=>{
  assert.equal(await client.publish({provider:'linkedin',text:'hello'},'mock'),'urn:post')
  assert.equal(await client.publish({provider:'wechat',mediaId:'draft'}),'ref')
  await assert.rejects(api(env,async()=>mock({sub:'other'})).publish({provider:'linkedin',text:'test'},'mock'))
+})
+test('Google budget mismatch blocks the write',async()=>{
+ let writes=0
+ const c=api(env,async url=>{
+  if(!url.endsWith(':search'))writes++
+  return mock({results:[{campaign:{id:'22',status:'PAUSED'},customer:{currencyCode:'USD'},campaignBudget:{explicitlyShared:false,period:'DAILY',amountMicros:'13500000'}}]})
+ })
+ await assert.rejects(c.ads('google','mock',null,job),/budget/)
+ assert.equal(writes,0)
+ assert.throws(()=>validate({...job,dailyBudget:undefined},env,now))
+})
+test('Tencent verifies planned CNY amount and account before enabling',async()=>{
+ let writes=0
+ const c=api(env,async(url,opt)=>{
+  if(opt.method==='POST'){writes++;return mock({data:{list:[{code:0,campaign_id:'22'}]}})}
+  assert.equal(new URL(url).searchParams.get('account_id'),'456')
+  return mock({data:{list:[{campaign_id:'22',configured_status:'AD_STATUS_SUSPEND',daily_budget:1250}]}})
+ })
+ await assert.rejects(c.ads('tencent','mock',null,job),/currency/)
+ assert.equal(writes,0)
+ await c.ads('tencent','mock',null,{...job,provider:'tencent',account:'456',currency:'CNY'})
+ assert.equal(writes,1)
 })

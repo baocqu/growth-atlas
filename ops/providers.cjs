@@ -17,6 +17,13 @@ function safeNumber(v){
  if(!Number.isSafeInteger(n))throw Error('ID exceeds safe range')
  return n
 }
+function checkDailyBudget(job,currency,amount,scale){
+ if(typeof job.dailyBudget!=='string'||!/^\d{1,10}(\.\d{1,2})?$/.test(job.dailyBudget)
+   ||!currency||job.currency!==currency||!Number.isSafeInteger(Number(amount))
+   ||Number(amount)<=0||Math.round(Number(job.dailyBudget)*scale)!==Number(amount)){
+  throw Error('Daily budget or currency mismatch')
+ }
+}
 function api(env,request=fetch){
  const get=(p,k)=>required(env[p.toUpperCase()+'_'+k])
  const callback=p=>required(env.CALLBACK_ORIGIN)+'/oauth/'+p
@@ -71,6 +78,14 @@ function api(env,request=fetch){
    if(env.GOOGLE_MANAGER_ID)headers['login-customer-id']=id(env.GOOGLE_MANAGER_ID)
    if(job){
     const resourceName='customers/'+account+'/campaigns/'+id(job.campaign)
+    if(job.action==='enable'){
+     const query='SELECT campaign.id, campaign.status, customer.currency_code, campaign_budget.amount_micros, campaign_budget.explicitly_shared, campaign_budget.period FROM campaign WHERE campaign.id = '+id(job.campaign)
+     const found=await json(base+'googleAds:search',post({query},headers))
+     const row=found.results?.[0]
+     if(row?.campaign?.id!==job.campaign||row.campaign.status!=='PAUSED'
+       ||row.campaignBudget?.explicitlyShared!==false||row.campaignBudget.period!=='DAILY')throw Error('Campaign mismatch')
+     checkDailyBudget(job,row.customer.currencyCode,row.campaignBudget.amountMicros,1000000)
+    }
     const status=job.action==='pause'?'PAUSED':'ENABLED'
     const r=await json(base+'campaigns:mutate',post({operations:[{update:{resourceName,status},updateMask:'status'}]},headers))
     if(r.results?.[0]?.resourceName!==resourceName)throw Error('Unconfirmed operation')
@@ -86,6 +101,17 @@ function api(env,request=fetch){
   const headers={access_token:required(token),timestamp:String(Math.floor(Date.now()/1000)),nonce:crypto.randomUUID().replaceAll('-','')}
   const q=new URLSearchParams()
   if(job){
+   if(job.action==='enable'){
+    q.set('account_id',account)
+    q.set('fields',JSON.stringify(['campaign_id','configured_status','daily_budget']))
+    q.set('filtering',JSON.stringify([{field:'campaign_id',operator:'EQUALS',values:[id(job.campaign)]}]))
+    const found=await json(base+'campaigns/get?'+q,{headers})
+    const row=found.data?.list?.[0]
+    if(String(row?.campaign_id)!==job.campaign||row.configured_status!=='AD_STATUS_SUSPEND')throw Error('Campaign mismatch')
+    checkDailyBudget(job,'CNY',row.daily_budget,100)
+    headers.nonce=crypto.randomUUID().replaceAll('-','')
+    headers.timestamp=String(Math.floor(Date.now()/1000))
+   }
    const spec=[{campaign_id:safeNumber(job.campaign),configured_status:job.action==='pause'?'AD_STATUS_SUSPEND':'AD_STATUS_NORMAL'}]
    const body=new URLSearchParams({account_id:account,update_configured_status_spec:JSON.stringify(spec)})
    const r=await json(base+'campaigns/update_configured_status',{method:'POST',body,headers})
